@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CalcVerse Pro — All-in-One Calculator Suite</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/lucide@latest"></script>
+
+<style>
+* { font-family: 'Inter', sans-serif; }
+.code { font-family: 'JetBrains Mono', monospace; }
+
+body {
+    background: #0a0b0f;
+    color: #e2e8f0;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #0f1117; }
+::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+/* Animations */
+@keyframes slideIn {
+    from { opacity: 0; transform: translateY(20px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+@keyframes pulse-glow {
+    0%, 100% { box-shadow: 0 0 20px rgba(200, 169, 106, 0.2); }
+    50% { box-shadow: 0 0 40px rgba(200, 169, 106, 0.4); }
+}
+
+.animate-slide-in { animation: slideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+.animate-fade-in { animation: fadeIn 0.3s ease forwards; }
+
+/* Glass morphism */
+.glass {
+    background: rgba(20, 21, 28, 0.7);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255,255,255,0.05);
+}
+
+/* Sidebar active */
+.nav-item {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+}
+.nav-item:hover {
+    background: rgba(200, 169, 106, 0.08);
+    transform: translateX(4px);
+}
+.nav-item.active {
+    background: linear-gradient(135deg, rgba(200, 169, 106, 0.15), rgba(200, 169, 106, 0.05));
+    border-left: 3px solid #c8a96a;
+    color: #c8a96a;
+}
+.nav-item.active::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 50%; transform: translateY(-50%);
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #c8a96a;
+    box-shadow: 0 0 12px rgba(200, 169, 106, 0.6);
+}
+
+/* Input styling */
+.input-gold {
+    background: rgba(15, 17, 23, 0.8);
+    border: 1px solid rgba(255,255,255,0.08);
+    transition: all 0.3s;
+}
+.input-gold:focus {
+    border-color: #c8a96a;
+    box-shadow: 0 0 0 3px rgba(200, 169, 106, 0.15), 0 0 20px rgba(200, 169, 106, 0.1);
+    outline: none;
+}
+
+/* Button gold */
+.btn-gold {
+    background: linear-gradient(135deg, #c8a96a, #b8941f);
+    box-shadow: 0 4px 20px rgba(200, 169, 106, 0.3);
+    transition: all 0.3s;
+}
+.btn-gold:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(200, 169, 106, 0.4);
+}
+.btn-gold:active {
+    transform: translateY(0);
+}
+
+/* Result card */
+.result-card {
+    background: linear-gradient(135deg, rgba(200, 169, 106, 0.1), rgba(200, 169, 106, 0.02));
+    border: 1px solid rgba(200, 169, 106, 0.2);
+    animation: pulse-glow 3s infinite;
+}
+
+/* History item */
+.history-item {
+    transition: all 0.2s;
+    border-left: 3px solid transparent;
+}
+.history-item:hover {
+    background: rgba(255,255,255,0.03);
+    border-left-color: #c8a96a;
+    transform: translateX(4px);
+}
+
+/* Card entrance */
+.card-enter {
+    opacity: 0;
+    transform: translateY(30px);
+    animation: cardEnter 0.5s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+@keyframes cardEnter {
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Grid background */
+.bg-grid {
+    background-image: 
+        linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+    background-size: 40px 40px;
+}
+</style>
+</head>
+
+<body class="bg-grid min-h-screen">
+
+<header class="glass sticky top-0 z-50 border-b border-white/5">
+    <div class="flex items-center justify-between px-6 py-4 max-w-[1600px] mx-auto">
+        <div class="flex items-center gap-4">
+            <div class="w-11 h-11 bg-gradient-to-br from-amber-400 to-yellow-600 rounded-xl flex items-center justify-center shadow-lg shadow-amber-500/20">
+                <i data-lucide="calculator" class="w-6 h-6 text-white"></i>
+            </div>
+            <div>
+                <h1 class="text-xl font-black tracking-tight text-white">Calc<span class="text-amber-400">Verse</span></h1>
+                <p class="text-[10px] font-bold text-slate-500 uppercase tracking-[0.2em]">All-in-One Calculator Suite</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-4">
+            <div class="hidden md:flex items-center gap-2 text-xs font-mono text-emerald-400 bg-emerald-500/10 px-4 py-2 rounded-full border border-emerald-500/20">
+                <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                System Online
+            </div>
+            <button onclick="clearAllHistory()" class="text-xs font-bold text-red-400 hover:text-red-300 transition-colors flex items-center gap-1.5 px-3 py-2 rounded-lg hover:bg-red-500/10">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                Clear All
+            </button>
+        </div>
+    </div>
+</header>
+
+<div class="flex max-w-[1600px] mx-auto">
+
+    <aside class="w-64 min-h-[calc(100vh-73px)] glass border-r border-white/5 hidden md:block">
+        <div class="p-4 space-y-2">
+            <p class="text-[10px] font-bold text-slate-500 uppercase tracking-[0.2em] px-3 mb-3">Calculators</p>
+
+            <button onclick="show('age')" id="nav-age" class="nav-item active w-full text-left px-4 py-3.5 rounded-xl flex items-center gap-3 text-sm font-semibold text-slate-300">
+                <div class="w-9 h-9 rounded-lg bg-amber-500/10 flex items-center justify-center">
+                    <i data-lucide="cake" class="w-4 h-4 text-amber-400"></i>
+                </div>
+                Age Calculator
+            </button>
+
+            <button onclick="show('bmi')" id="nav-bmi" class="nav-item w-full text-left px-4 py-3.5 rounded-xl flex items-center gap-3 text-sm font-semibold text-slate-300">
+                <div class="w-9 h-9 rounded-lg bg-blue-500/10 flex items-center justify-center">
+                    <i data-lucide="scale" class="w-4 h-4 text-blue-400"></i>
+                </div>
+                BMI Calculator
+            </button>
+
+            <button onclick="show('loan')" id="nav-loan" class="nav-item w-full text-left px-4 py-3.5 rounded-xl flex items-center gap-3 text-sm font-semibold text-slate-300">
+                <div class="w-9 h-9 rounded-lg bg-emerald-500/10 flex items-center justify-center">
+                    <i data-lucide="banknote" class="w-4 h-4 text-emerald-400"></i>
+                </div>
+                Loan Calculator
+            </button>
+
+            <button onclick="show('currency')" id="nav-currency" class="nav-item w-full text-left px-4 py-3.5 rounded-xl flex items-center gap-3 text-sm font-semibold text-slate-300">
+                <div class="w-9 h-9 rounded-lg bg-purple-500/10 flex items-center justify-center">
+                    <i data-lucide="coins" class="w-4 h-4 text-purple-400"></i>
+                </div>
+                Currency Converter
+            </button>
+
+            <button onclick="show('percentage')" id="nav-percentage" class="nav-item w-full text-left px-4 py-3.5 rounded-xl flex items-center gap-3 text-sm font-semibold text-slate-300">
+                <div class="w-9 h-9 rounded-lg bg-pink-500/10 flex items-center justify-center">
+                    <i data-lucide="percent" class="w-4 h-4 text-pink-400"></i>
+                </div>
+                Percentage
+            </button>
+
+            <div class="border-t border-white/5 my-4"></div>
+
+            <p class="text-[10px] font-bold text-slate-500 uppercase tracking-[0.2em] px-3 mb-3">Tools</p>
+
+            <button onclick="show('ai')" id="nav-ai" class="nav-item w-full text-left px-4 py-3.5 rounded-xl flex items-center gap-3 text-sm font-semibold text-slate-300">
+                <div class="w-9 h-9 rounded-lg bg-indigo-500/10 flex items-center justify-center">
+                    <i data-lucide="sparkles" class="w-4 h-4 text-indigo-400"></i>
+                </div>
+                AI Helper
+            </button>
+
+            <button onclick="show('history')" id="nav-history" class="nav-item w-full text-left px-4 py-3.5 rounded-xl flex items-center gap-3 text-sm font-semibold text-slate-300">
+                <div class="w-9 h-9 rounded-lg bg-cyan-500/10 flex items-center justify-center">
+                    <i data-lucide="clock" class="w-4 h-4 text-cyan-400"></i>
+                </div>
+                History
+                <span id="historyBadge" class="ml-auto text-[10px] font-bold bg-cyan-500/20 text-cyan-400 px-2 py-0.5 rounded-full hidden">0</span>
+            </button>
+        </div>
+    </aside>
+
+    <div class="md:hidden fixed bottom-0 left-0 right-0 glass border-t border-white/5 z-50 px-2 py-2 flex justify-around">
+        <button id="mob-nav-age" onclick="show('age')" class="mob-nav-item flex flex-col items-center gap-1 p-2 text-amber-400">
+            <i data-lucide="cake" class="w-5 h-5"></i>
+            <span class="text-[10px] font-bold">Age</span>
+        </button>
+        <button id="mob-nav-bmi" onclick="show('bmi')" class="mob-nav-item flex flex-col items-center gap-1 p-2 text-slate-400 transition-colors">
+            <i data-lucide="scale" class="w-5 h-5"></i>
+            <span class="text-[10px] font-bold">BMI</span>
+        </button>
+        <button id="mob-nav-loan" onclick="show('loan')" class="mob-nav-item flex flex-col items-center gap-1 p-2 text-slate-400 transition-colors">
+            <i data-lucide="banknote" class="w-5 h-5"></i>
+            <span class="text-[10px] font-bold">Loan</span>
+        </button>
+        <button id="mob-nav-history" onclick="show('history')" class="mob-nav-item flex flex-col items-center gap-1 p-2 text-slate-400 transition-colors">
+            <i data-lucide="clock" class="w-5 h-5"></i>
+            <span class="text-[10px] font-bold">History</span>
+        </button>
+    </div>
+
+    <main class="flex-1 p-4 md:p-8 pb-24 md:pb-8">
+
+        <div id="age" class="card-enter max-w-2xl mx-auto">
+            <div class="glass rounded-2xl p-8 border border-white/5">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-amber-500 to-yellow-600 flex items-center justify-center shadow-lg shadow-amber-500/20">
+                        <i data-lucide="cake" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-black text-white">Age Calculator</h2>
+                        <p class="text-sm text-slate-400 font-medium">Calculate exact age in years, months, and days</p>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Date of Birth</label>
+                        <input type="date" id="dob" class="input-gold w-full px-5 py-4 rounded-xl text-white font-semibold text-lg">
+                    </div>
+                    <button onclick="calcAge()" class="btn-gold w-full py-4 rounded-xl text-white font-bold text-sm uppercase tracking-wider flex items-center justify-center gap-2">
+                        <i data-lucide="calculator" class="w-4 h-4"></i>
+                        Calculate Age
+                    </button>
+                </div>
+
+                <div id="ageResultBox" class="hidden mt-6">
+                    <div class="result-card rounded-xl p-6">
+                        <p class="text-xs font-bold text-amber-400/70 uppercase tracking-wider mb-3">Result</p>
+                        <div class="grid grid-cols-3 gap-4">
+                            <div class="text-center">
+                                <p class="text-3xl font-black text-white" id="ageYears">0</p>
+                                <p class="text-xs font-bold text-slate-400 uppercase mt-1">Years</p>
+                            </div>
+                            <div class="text-center">
+                                <p class="text-3xl font-black text-white" id="ageMonths">0</p>
+                                <p class="text-xs font-bold text-slate-400 uppercase mt-1">Months</p>
+                            </div>
+                            <div class="text-center">
+                                <p class="text-3xl font-black text-white" id="ageDays">0</p>
+                                <p class="text-xs font-bold text-slate-400 uppercase mt-1">Days</p>
+                            </div>
+                        </div>
+                        <p class="text-center text-sm text-slate-400 mt-4 font-medium" id="ageTotal"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="bmi" class="card-enter max-w-2xl mx-auto hidden">
+            <div class="glass rounded-2xl p-8 border border-white/5">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-600 flex items-center justify-center shadow-lg shadow-blue-500/20">
+                        <i data-lucide="scale" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-black text-white">BMI Calculator</h2>
+                        <p class="text-sm text-slate-400 font-medium">Body Mass Index with health category</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Weight (kg)</label>
+                        <input type="number" id="w" placeholder="70" class="input-gold w-full px-5 py-4 rounded-xl text-white font-bold text-lg">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Height (cm)</label>
+                        <input type="number" id="h" placeholder="175" class="input-gold w-full px-5 py-4 rounded-xl text-white font-bold text-lg">
+                    </div>
+                </div>
+                <button onclick="calcBMI()" class="btn-gold w-full py-4 rounded-xl text-white font-bold text-sm uppercase tracking-wider mt-4 flex items-center justify-center gap-2">
+                    <i data-lucide="activity" class="w-4 h-4"></i>
+                    Calculate BMI
+                </button>
+
+                <div id="bmiResultBox" class="hidden mt-6">
+                    <div class="result-card rounded-xl p-6">
+                        <p class="text-xs font-bold text-amber-400/70 uppercase tracking-wider mb-3">Result</p>
+                        <div class="text-center">
+                            <p class="text-5xl font-black text-white" id="bmiValue">0</p>
+                            <p class="text-lg font-bold mt-2" id="bmiCategory">--</p>
+                        </div>
+                        <div class="mt-4 h-3 bg-slate-800 rounded-full overflow-hidden">
+                            <div id="bmiBar" class="h-full rounded-full transition-all duration-1000" style="width: 0%"></div>
+                        </div>
+                        <div class="flex justify-between text-[10px] text-slate-500 mt-2 font-bold uppercase">
+                            <span>Under</span><span>Normal</span><span>Over</span><span>Obese</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="loan" class="card-enter max-w-2xl mx-auto hidden">
+            <div class="glass rounded-2xl p-8 border border-white/5">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+                        <i data-lucide="banknote" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-black text-white">Loan Calculator</h2>
+                        <p class="text-sm text-slate-400 font-medium">EMI, total interest, and payment schedule</p>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Loan Amount (PKR)</label>
+                        <input type="number" id="amount" placeholder="500000" class="input-gold w-full px-5 py-4 rounded-xl text-white font-bold text-lg">
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Interest Rate (%)</label>
+                            <input type="number" id="rate" placeholder="12" step="0.1" class="input-gold w-full px-5 py-4 rounded-xl text-white font-bold text-lg">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Years</label>
+                            <input type="number" id="years" placeholder="5" class="input-gold w-full px-5 py-4 rounded-xl text-white font-bold text-lg">
+                        </div>
+                    </div>
+                    <button onclick="calcLoan()" class="btn-gold w-full py-4 rounded-xl text-white font-bold text-sm uppercase tracking-wider flex items-center justify-center gap-2">
+                        <i data-lucide="trending-up" class="w-4 h-4"></i>
+                        Calculate Loan
+                    </button>
+                </div>
+
+                <div id="loanResultBox" class="hidden mt-6">
+                    <div class="result-card rounded-xl p-6">
+                        <p class="text-xs font-bold text-amber-400/70 uppercase tracking-wider mb-4">Loan Summary</p>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="bg-slate-900/50 rounded-xl p-4 text-center">
+                                <p class="text-xs font-bold text-slate-400 uppercase mb-1">Monthly EMI</p>
+                                <p class="text-2xl font-black text-white" id="loanEMI">Rs 0</p>
+                            </div>
+                            <div class="bg-slate-900/50 rounded-xl p-4 text-center">
+                                <p class="text-xs font-bold text-slate-400 uppercase mb-1">Total Interest</p>
+                                <p class="text-2xl font-black text-amber-400" id="loanInterest">Rs 0</p>
+                            </div>
+                            <div class="bg-slate-900/50 rounded-xl p-4 text-center">
+                                <p class="text-xs font-bold text-slate-400 uppercase mb-1">Total Payment</p>
+                                <p class="text-2xl font-black text-white" id="loanTotal">Rs 0</p>
+                            </div>
+                            <div class="bg-slate-900/50 rounded-xl p-4 text-center">
+                                <p class="text-xs font-bold text-slate-400 uppercase mb-1">No. of Payments</p>
+                                <p class="text-2xl font-black text-white" id="loanPayments">0</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="currency" class="card-enter max-w-2xl mx-auto hidden">
+            <div class="glass rounded-2xl p-8 border border-white/5">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500 to-violet-600 flex items-center justify-center shadow-lg shadow-purple-500/20">
+                        <i data-lucide="coins" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-black text-white">Currency Converter</h2>
+                        <p class="text-sm text-slate-400 font-medium">Real-time exchange rates (mock data)</p>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Amount</label>
+                        <input type="number" id="currAmount" placeholder="1000" class="input-gold w-full px-5 py-4 rounded-xl text-white font-bold text-lg">
+                    </div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">From</label>
+                            <select id="currFrom" class="input-gold w-full px-5 py-4 rounded-xl text-white font-bold text-lg bg-slate-900">
+                                <option value="PKR">🇵🇰 PKR — Pakistani Rupee</option>
+                                <option value="USD">🇺🇸 USD — US Dollar</option>
+                                <option value="EUR">🇪🇺 EUR — Euro</option>
+                                <option value="GBP">🇬🇧 GBP — British Pound</option>
+                                <option value="AED">🇦🇪 AED — UAE Dirham</option>
+                                <option value="SAR">🇸🇦 SAR — Saudi Riyal</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">To</label>
+                            <select id="currTo" class="input-gold w-full px-5 py-4 rounded-xl text-white font-bold text-lg bg-slate-900">
+                                <option value="USD">🇺🇸 USD — US Dollar</option>
+                                <option value="PKR">🇵🇰 PKR — Pakistani Rupee</option>
+                                <option value="EUR">🇪🇺 EUR — Euro</option>
+                                <option value="GBP">🇬🇧 GBP — British Pound</option>
+                                <option value="AED">🇦🇪 AED — UAE Dirham</option>
+                                <option value="SAR">🇸🇦 SAR — Saudi Riyal</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button onclick="calcCurrency()" class="btn-gold w-full py-4 rounded-xl text-white font-bold text-sm uppercase tracking-wider flex items-center justify-center gap-2">
+                        <i data-lucide="arrow-right-left" class="w-4 h-4"></i>
+                        Convert
+                    </button>
+                </div>
+
+                <div id="currResultBox" class="hidden mt-6">
+                    <div class="result-card rounded-xl p-6 text-center">
+                        <p class="text-xs font-bold text-amber-400/70 uppercase tracking-wider mb-3">Converted Amount</p>
+                        <p class="text-4xl font-black text-white" id="currResult">0</p>
+                        <p class="text-sm text-slate-400 mt-2 font-medium" id="currRate"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="percentage" class="card-enter max-w-2xl mx-auto hidden">
+            <div class="glass rounded-2xl p-8 border border-white/5">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-pink-500 to-rose-600 flex items-center justify-center shadow-lg shadow-pink-500/20">
+                        <i data-lucide="percent" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-black text-white">Percentage Calculator</h2>
+                        <p class="text-sm text-slate-400 font-medium">Find percentage, increase, decrease</p>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Value</label>
+                            <input type="number" id="pctValue" placeholder="500" class="input-gold w-full px-5 py-4 rounded-xl text-white font-bold text-lg">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Percentage (%)</label>
+                            <input type="number" id="pctPercent" placeholder="20" class="input-gold w-full px-5 py-4 rounded-xl text-white font-bold text-lg">
+                        </div>
+                    </div>
+                    <button onclick="calcPercentage()" class="btn-gold w-full py-4 rounded-xl text-white font-bold text-sm uppercase tracking-wider flex items-center justify-center gap-2">
+                        <i data-lucide="calculator" class="w-4 h-4"></i>
+                        Calculate
+                    </button>
+                </div>
+
+                <div id="pctResultBox" class="hidden mt-6">
+                    <div class="result-card rounded-xl p-6">
+                        <p class="text-xs font-bold text-amber-400/70 uppercase tracking-wider mb-4">Results</p>
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center py-3 border-b border-white/5">
+                                <span class="text-sm font-bold text-slate-400">Percentage of Value</span>
+                                <span class="text-lg font-black text-white" id="pctOf">0</span>
+                            </div>
+                            <div class="flex justify-between items-center py-3 border-b border-white/5">
+                                <span class="text-sm font-bold text-slate-400">Value + Percentage</span>
+                                <span class="text-lg font-black text-emerald-400" id="pctIncrease">0</span>
+                            </div>
+                            <div class="flex justify-between items-center py-3">
+                                <span class="text-sm font-bold text-slate-400">Value - Percentage</span>
+                                <span class="text-lg font-black text-red-400" id="pctDecrease">0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="ai" class="card-enter max-w-2xl mx-auto hidden">
+            <div class="glass rounded-2xl p-8 border border-white/5">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                        <i data-lucide="sparkles" class="w-6 h-6 text-white"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-black text-white">AI Helper</h2>
+                        <p class="text-sm text-slate-400 font-medium">Smart calculator assistant</p>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    <div class="relative">
+                        <input type="text" id="q" placeholder="Try: 'What is my BMI if I weigh 70kg and am 175cm tall?'" 
+                            class="input-gold w-full px-5 py-4 pr-12 rounded-xl text-white font-medium text-sm">
+                        <i data-lucide="search" class="w-5 h-5 text-slate-500 absolute right-4 top-1/2 -translate-y-1/2"></i>
+                    </div>
+                    <button onclick="ai()" class="btn-gold w-full py-4 rounded-xl text-white font-bold text-sm uppercase tracking-wider flex items-center justify-center gap-2">
+                        <i data-lucide="zap" class="w-4 h-4"></i>
+                        Ask AI
+                    </button>
+                </div>
+
+                <div id="aiResultBox" class="hidden mt-6">
+                    <div class="result-card rounded-xl p-6">
+                        <div class="flex items-center gap-2 mb-3">
+                            <i data-lucide="bot" class="w-5 h-5 text-indigo-400"></i>
+                            <p class="text-xs font-bold text-indigo-400 uppercase tracking-wider">AI Response</p>
+                        </div>
+                        <p class="text-white font-medium text-lg leading-relaxed" id="aiResult"></p>
+                    </div>
+                </div>
+
+                <div class="mt-6 grid grid-cols-2 gap-3">
+                    <button onclick="setAiQuery('Calculate age from 1995-03-15')" class="text-left px-4 py-3 rounded-xl bg-slate-900/50 border border-white/5 text-xs font-medium text-slate-400 hover:text-white hover:border-amber-500/30 transition-all">
+                        💡 "Calculate age from 1995-03-15"
+                    </button>
+                    <button onclick="setAiQuery('BMI for 75kg and 180cm')" class="text-left px-4 py-3 rounded-xl bg-slate-900/50 border border-white/5 text-xs font-medium text-slate-400 hover:text-white hover:border-amber-500/30 transition-all">
+                        💡 "BMI for 75kg and 180cm"
+                    </button>
+                    <button onclick="setAiQuery('Loan of 1000000 at 10% for 3 years')" class="text-left px-4 py-3 rounded-xl bg-slate-900/50 border border-white/5 text-xs font-medium text-slate-400 hover:text-white hover:border-amber-500/30 transition-all">
+                        💡 "Loan of 1000000 at 10% for 3 years"
+                    </button>
+                    <button onclick="setAiQuery('Convert 5000 PKR to USD')" class="text-left px-4 py-3 rounded-xl bg-slate-900/50 border border-white/5 text-xs font-medium text-slate-400 hover:text-white hover:border-amber-500/30 transition-all">
+                        💡 "Convert 5000 PKR to USD"
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="history" class="card-enter max-w-3xl mx-auto hidden">
+            <div class="glass rounded-2xl p-8 border border-white/5">
+                <div class="flex items-center justify-between mb-6">
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+                            <i data-lucide="clock" class="w-6 h-6 text-white"></i>
+                        </div>
+                        <div>
+                            <h2 class="text-2xl font-black text-white">History</h2>
+                            <p class="text-sm text-slate-400 font-medium">Your recent calculations</p>
+                        </div>
+                    </div>
+                    <button onclick="clearHistory()" class="text-xs font-bold text-red-400 hover:text-red-300 transition-colors flex items-center gap-1.5 px-4 py-2 rounded-lg hover:bg-red-500/10 border border-red-500/20">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                        Clear History
+                    </button>
+                </div>
+
+                <div id="historyList" class="space-y-2 max-h-[500px] overflow-y-auto">
+                    <p class="text-center text-slate-500 py-12 font-medium">No calculations yet. Start using the calculators!</p>
+                </div>
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<script>
+// ========== NAVIGATION ==========
+let currentTab = 'age';
+
+function show(id) {
+    // Hide all panels
+    document.querySelectorAll('#age, #bmi, #loan, #currency, #percentage, #ai, #history').forEach(c => {
+        c.classList.add('hidden');
+        c.classList.remove('animate-slide-in');
+    });
+
+    // Show target panel
+    const target = document.getElementById(id);
+    if(target) {
+        target.classList.remove('hidden');
+        target.classList.add('animate-slide-in');
+    }
+
+    // Update Desktop Sidebar Active State
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    const navBtn = document.getElementById('nav-' + id);
+    if(navBtn) navBtn.classList.add('active');
+
+    // Update Mobile Bottom Nav Active State
+    document.querySelectorAll('.mob-nav-item').forEach(n => {
+        n.classList.remove('text-amber-400');
+        n.classList.add('text-slate-400');
+    });
+    const mobNavBtn = document.getElementById('mob-nav-' + id);
+    if(mobNavBtn) {
+        mobNavBtn.classList.remove('text-slate-400');
+        mobNavBtn.classList.add('text-amber-400');
+    }
+
+    currentTab = id;
+
+    if(id === 'history') loadHistory();
+    lucide.createIcons();
+}
+
+// ========== HISTORY SYSTEM ==========
+function save(type, data, detail = '') {
+    let h = JSON.parse(localStorage.getItem("calcverse_history") || "[]");
+    h.unshift({
+        type, 
+        data, 
+        detail,
+        time: new Date().toLocaleString('en-PK', { 
+            day: '2-digit', month: 'short', year: 'numeric',
+            hour: '2-digit', minute: '2-digit'
+        })
+    });
+    if(h.length > 50) h = h.slice(0, 50); // Keep last 50
+    localStorage.setItem("calcverse_history", JSON.stringify(h));
+    updateHistoryBadge();
+}
+
+function loadHistory() {
+    let h = JSON.parse(localStorage.getItem("calcverse_history") || "[]");
+    let box = document.getElementById("historyList");
+
+    if(h.length === 0) {
+        box.innerHTML = '<p class="text-center text-slate-500 py-12 font-medium">No calculations yet. Start using the calculators!</p>';
+        return;
+    }
+
+    const icons = {
+        'Age': 'cake', 'BMI': 'scale', 'Loan': 'banknote',
+        'Currency': 'coins', 'Percentage': 'percent', 'AI': 'sparkles'
+    };
+    const colors = {
+        'Age': 'text-amber-400 bg-amber-500/10',
+        'BMI': 'text-blue-400 bg-blue-500/10',
+        'Loan': 'text-emerald-400 bg-emerald-500/10',
+        'Currency': 'text-purple-400 bg-purple-500/10',
+        'Percentage': 'text-pink-400 bg-pink-500/10',
+        'AI': 'text-indigo-400 bg-indigo-500/10'
+    };
+
+    box.innerHTML = h.map((item, i) => `
+        <div class="history-item flex items-center gap-4 p-4 rounded-xl bg-slate-900/30" style="animation: slideIn 0.3s ${i * 0.05}s both;">
+            <div class="w-10 h-10 rounded-lg ${colors[item.type] || 'text-slate-400 bg-slate-500/10'} flex items-center justify-center flex-shrink-0">
+                <i data-lucide="${icons[item.type] || 'calculator'}" class="w-4 h-4"></i>
+            </div>
+            <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2 mb-1">
+                    <span class="text-xs font-bold text-white">${item.type}</span>
+                    <span class="text-[10px] text-slate-500 font-mono">${item.time}</span>
+                </div>
+                <p class="text-sm font-bold text-amber-400 truncate">${item.data}</p>
+                ${item.detail ? `<p class="text-xs text-slate-500 mt-0.5">${item.detail}</p>` : ''}
+            </div>
+        </div>
+    `).join("");
+
+    lucide.createIcons();
+}
+
+function clearHistory() {
+    localStorage.removeItem("calcverse_history");
+    loadHistory();
+    updateHistoryBadge();
+}
+
+function clearAllHistory() {
+    if(confirm('Clear all calculation history?')) {
+        localStorage.removeItem("calcverse_history");
+        loadHistory();
+        updateHistoryBadge();
+    }
+}
+
+function updateHistoryBadge() {
+    const h = JSON.parse(localStorage.getItem("calcverse_history") || "[]");
+    const badge = document.getElementById('historyBadge');
+    if(h.length > 0) {
+        badge.innerText = h.length;
+        badge.classList.remove('hidden');
+    } else {
+        badge.classList.add('hidden');
+    }
+}
+
+// ========== AGE CALCULATOR ==========
+function calcAge() {
+    const dobVal = document.getElementById("dob").value;
+    if(!dobVal) { showResult('ageResultBox', false); return; }
+
+    const dob = new Date(dobVal);
+    const now = new Date();
+
+    let years = now.getFullYear() - dob.getFullYear();
+    let months = now.getMonth() - dob.getMonth();
+    let days = now.getDate() - dob.getDate();
+
+    if (days < 0) {
+        months--;
+        // Get actual days in the previous month accurately
+        let prevMonthDays = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+        days += prevMonthDays; 
+    }
+    if (months < 0) { 
+        years--; 
+        months += 12; 
+    }
+
+    const totalDays = Math.floor((now - dob) / (1000 * 60 * 60 * 24));
+
+    document.getElementById("ageYears").innerText = years;
+    document.getElementById("ageMonths").innerText = months;
+    document.getElementById("ageDays").innerText = days;
+    document.getElementById("ageTotal").innerText = `Total: ${totalDays.toLocaleString()} days | ${Math.floor(totalDays/365.25)} years`;
+
+    showResult('ageResultBox', true);
+    save("Age", `${years}y ${months}m ${days}d`, dobVal);
+}
+
+// ========== BMI CALCULATOR ==========
+function calcBMI() {
+    const w = parseFloat(document.getElementById("w").value);
+    const h = parseFloat(document.getElementById("h").value) / 100;
+
+    if(!w || !h) { showResult('bmiResultBox', false); return; }
+
+    const bmi = w / (h * h);
+    const bmiFixed = bmi.toFixed(1);
+
+    let category, color, barWidth;
+    if(bmi < 18.5) { category = 'Underweight'; color = 'text-blue-400'; barWidth = '20%'; }
+    else if(bmi < 25) { category = 'Normal Weight'; color = 'text-emerald-400'; barWidth = '45%'; }
+    else if(bmi < 30) { category = 'Overweight'; color = 'text-amber-400'; barWidth = '70%'; }
+    else { category = 'Obese'; color = 'text-red-400'; barWidth = '95%'; }
+
+    document.getElementById("bmiValue").innerText = bmiFixed;
+    document.getElementById("bmiCategory").innerHTML = `<span class="${color}">${category}</span>`;
+    document.getElementById("bmiBar").style.width = barWidth;
+    document.getElementById("bmiBar").className = `h-full rounded-full transition-all duration-1000 ${color.replace('text-', 'bg-')}`;
+
+    showResult('bmiResultBox', true);
+    save("BMI", bmiFixed, category);
+}
+
+// ========== LOAN CALCULATOR ==========
+function calcLoan() {
+    const P = parseFloat(document.getElementById("amount").value);
+    const r = parseFloat(document.getElementById("rate").value) / 100 / 12;
+    const n = parseFloat(document.getElementById("years").value) * 12;
+
+    if(!P || !r || !n) { showResult('loanResultBox', false); return; }
+
+    const emi = P * r * Math.pow(1 + r, n) / (Math.pow(1 + r, n) - 1);
+    const total = emi * n;
+    const interest = total - P;
+
+    document.getElementById("loanEMI").innerText = 'Rs ' + Math.round(emi).toLocaleString();
+    document.getElementById("loanInterest").innerText = 'Rs ' + Math.round(interest).toLocaleString();
+    document.getElementById("loanTotal").innerText = 'Rs ' + Math.round(total).toLocaleString();
+    document.getElementById("loanPayments").innerText = n;
+
+    showResult('loanResultBox', true);
+    save("Loan", 'Rs ' + Math.round(total).toLocaleString(), `${n} payments @ ${(r*12*100).toFixed(1)}%`);
+}
+
+// ========== CURRENCY CONVERTER ==========
+const rates = {
+    PKR: { USD: 0.0036, EUR: 0.0033, GBP: 0.0028, AED: 0.013, SAR: 0.013, PKR: 1 },
+    USD: { PKR: 278, EUR: 0.92, GBP: 0.79, AED: 3.67, SAR: 3.75, USD: 1 },
+    EUR: { PKR: 302, USD: 1.09, GBP: 0.86, AED: 4.0, SAR: 4.08, EUR: 1 },
+    GBP: { PKR: 351, USD: 1.27, EUR: 1.16, AED: 4.65, SAR: 4.74, GBP: 1 },
+    AED: { PKR: 75.5, USD: 0.27, EUR: 0.25, GBP: 0.22, SAR: 1.02, AED: 1 },
+    SAR: { PKR: 74.1, USD: 0.27, EUR: 0.25, GBP: 0.21, AED: 0.98, SAR: 1 }
+};
+
+function calcCurrency() {
+    const amount = parseFloat(document.getElementById("currAmount").value);
+    const from = document.getElementById("currFrom").value;
+    const to = document.getElementById("currTo").value;
+
+    if(!amount) { showResult('currResultBox', false); return; }
+
+    const rate = rates[from][to];
+    const result = amount * rate;
+
+    document.getElementById("currResult").innerText = result.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + to;
+    document.getElementById("currRate").innerText = `1 ${from} = ${rate.toFixed(4)} ${to}`;
+
+    showResult('currResultBox', true);
+    save("Currency", result.toFixed(2) + ' ' + to, amount + ' ' + from + ' → ' + to);
+}
+
+// ========== PERCENTAGE CALCULATOR ==========
+function calcPercentage() {
+    const value = parseFloat(document.getElementById("pctValue").value);
+    const percent = parseFloat(document.getElementById("pctPercent").value);
+
+    if(!value || !percent) { showResult('pctResultBox', false); return; }
+
+    const of = (value * percent) / 100;
+    const increase = value + of;
+    const decrease = value - of;
+
+    document.getElementById("pctOf").innerText = of.toLocaleString();
+    document.getElementById("pctIncrease").innerText = increase.toLocaleString();
+    document.getElementById("pctDecrease").innerText = decrease.toLocaleString();
+
+    showResult('pctResultBox', true);
+    save("Percentage", percent + '% of ' + value, 'Result: ' + of);
+}
+
+// ========== AI HELPER ==========
+function setAiQuery(q) {
+    document.getElementById("q").value = q;
+    ai();
+}
+
+function ai() {
+    const q = document.getElementById("q").value.toLowerCase().trim();
+    if(!q) { showResult('aiResultBox', false); return; }
+
+    let res = "I'm your CalcVerse assistant! I can help with Age, BMI, Loan, Currency, and Percentage calculations. Try asking me something like 'Calculate BMI for 70kg and 175cm' or 'Convert 5000 PKR to USD'.";
+
+    // Age patterns
+    if(q.match(/age.*(\d{4}-\d{2}-\d{2}|\d{2}\/\d{2}\/\d{4})/)) {
+        const dateMatch = q.match(/(\d{4}-\d{2}-\d{2})/);
+        if(dateMatch) {
+            const dob = new Date(dateMatch[1]);
+            const now = new Date();
+            const years = Math.floor((now - dob) / (365.25 * 24 * 60 * 60 * 1000));
+            res = `📅 Based on your date of birth (${dateMatch[1]}), you are approximately **${years} years old**.
+
+For exact years, months, and days, use the Age Calculator tab!`;
+        }
+    }
+
+    // BMI patterns
+    else if(q.match(/bmi.*(\d+).*kg.*(\d+).*cm/) || q.match(/(\d+).*kg.*(\d+).*cm.*bmi/)) {
+        const wMatch = q.match(/(\d+)\s*kg/);
+        const hMatch = q.match(/(\d+)\s*cm/);
+        if(wMatch && hMatch) {
+            const w = parseFloat(wMatch[1]);
+            const h = parseFloat(hMatch[1]) / 100;
+            const bmi = (w / (h * h)).toFixed(1);
+            let cat = bmi < 18.5 ? 'Underweight' : bmi < 25 ? 'Normal' : bmi < 30 ? 'Overweight' : 'Obese';
+            res = `⚖️ Your BMI is **${bmi}** (${cat}).
+
+Weight: ${w}kg | Height: ${hMatch[1]}cm
+
+Healthy BMI range: 18.5 - 24.9`;
+        }
+    }
+
+    // Loan patterns
+    else if(q.match(/loan.*(\d+).*\d+%.*\d+\s*years?/i)) {
+        const amtMatch = q.match(/(\d+)/g);
+        if(amtMatch && amtMatch.length >= 3) {
+            const P = parseFloat(amtMatch[0]);
+            const r = parseFloat(amtMatch[1]) / 100 / 12;
+            const n = parseFloat(amtMatch[2]) * 12;
+            const emi = P * r * Math.pow(1 + r, n) / (Math.pow(1 + r, n) - 1);
+            res = `💰 Loan Summary:
+
+• Principal: Rs ${P.toLocaleString()}
+• Interest Rate: ${amtMatch[1]}%
+• Duration: ${amtMatch[2]} years
+• **Monthly EMI: Rs ${Math.round(emi).toLocaleString()}**
+• Total Payment: Rs ${Math.round(emi * n).toLocaleString()}`;
+        }
+    }
+
+    // Currency patterns
+    else if(q.match(/convert.*\d+.*\w{3}.*to.*\w{3}/i)) {
+        const amtMatch = q.match(/(\d+)/);
+        const fromMatch = q.match(/(pkr|usd|eur|gbp|aed|sar)/gi);
+        if(amtMatch && fromMatch && fromMatch.length >= 2) {
+            const amt = parseFloat(amtMatch[1]);
+            const from = fromMatch[0].toUpperCase();
+            const to = fromMatch[1].toUpperCase();
+            const rate = rates[from] && rates[from][to] ? rates[from][to] : 1;
+            const result = amt * rate;
+            res = `💱 Currency Conversion:
+
+• ${amt.toLocaleString()} ${from} = **${result.toFixed(2)} ${to}**
+• Rate: 1 ${from} = ${rate.toFixed(4)} ${to}`;
+        }
+    }
+
+    // Simple percentage
+    else if(q.match(/(\d+)%\s*of\s*(\d+)/)) {
+        const m = q.match(/(\d+)%\s*of\s*(\d+)/);
+        const pct = parseFloat(m[1]);
+        const val = parseFloat(m[2]);
+        const resVal = (val * pct) / 100;
+        res = `📊 ${pct}% of ${val} = **${resVal.toLocaleString()}**`;
+    }
+
+    // Greeting
+    else if(q.match(/^(hi|hello|hey|salam|aslam|assalam)/i)) {
+        res = "👋 **Assalam-o-Alaikum!** Welcome to CalcVerse Pro. I'm here to help you with calculations. Ask me about Age, BMI, Loans, Currency, or Percentages!";
+    }
+
+    // Fixed Syntax Error for carriage return in replace parameter
+    document.getElementById("aiResult").innerHTML = res.replace(/\*\*(.*?)\*\*/g, '<span class="text-amber-400 font-bold">$1</span>').replace(/\n/g, '<br>');
+    showResult('aiResultBox', true);
+    save("AI", q.substring(0, 50) + (q.length > 50 ? '...' : ''), 'Assistant responded');
+}
+
+// ========== UTILITIES ==========
+function showResult(id, show) {
+    const el = document.getElementById(id);
+    if(show) {
+        el.classList.remove('hidden');
+        el.classList.add('animate-slide-in');
+    } else {
+        el.classList.add('hidden');
+    }
+}
+
+// ========== INIT ==========
+window.onload = function() {
+    show('age');
+    updateHistoryBadge();
+    lucide.createIcons();
+};
+</script>
+
+</body>
+</html>
